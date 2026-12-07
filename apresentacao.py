@@ -27,9 +27,29 @@ PT = [
 ]
 
 
+CAPA_CSS = ("<style>.slide.capa{background:#3A0A14;color:#EFDAD4}"
+            ".slide.capa .kicker,.slide.capa .muted,.slide.capa .foot{color:#E6BBBB}</style>")
+
+
+def _uri(*parts):
+    with open(os.path.join(HERE, "kit", *parts), "rb") as fh:
+        return "data:image/svg+xml;base64," + base64.b64encode(fh.read()).decode("ascii")
+
+
 def tr(text):
+    """Traduz os rótulos fixos e põe a capa e o slide do logo na combinação principal (Rosé Seda sobre Vinho Profundo)."""
     for a, b in PT:
         text = text.replace(a, b)
+    rose = _uri("02-variacoes", "logo-principal", "ellas-logo-principal-mono-efdad4.svg")
+    vinho = _uri("02-variacoes", "logo-principal", "ellas-logo-principal-mono-3a0a14.svg")
+    if CAPA_CSS not in text and "</head>" in text:
+        text = text.replace("</head>", CAPA_CSS + "</head>", 1)
+    text = re.sub(r'<section class="slide">(<div class="kicker">Identidade</div>\s*<h1>.*?<img class="" src=")[^"]+(")',
+                  lambda m: '<section class="slide capa">' + m.group(1) + rose + m.group(2), text, count=1, flags=re.S)
+    text = re.sub(r'<div class="stage"><img class="" src="[^"]+">',
+                  f'<div class="stage" style="background:#3A0A14"><img class="" src="{rose}">', text)
+    text = re.sub(r'<div class="rev"><img class="" src="[^"]+"',
+                  f'<div class="rev" style="background:#F8F6F4;border:1px solid #E6DFDB"><img class="" src="{vinho}"', text)
     return text
 
 
@@ -50,13 +70,13 @@ def shot(html_path, out, w, h):
 
 render_png.screenshot_html = shot
 
-CORES = [
-    # nome, HEX, RGB, CMYK aproximado, uso, cor do texto sobre a amostra, variação do logo mostrada sobre ela
-    ("Rosa ellas", "#E6A9B5", "230 · 169 · 181", "0 · 27 · 21 · 10", "Cor do logo; tamanhos grandes e fundos", "#2A1E22", "white"),
-    ("Vinho rosé", "#9C4458", "156 · 68 · 88", "0 · 56 · 44 · 39", "Logo pequeno, textos e detalhes", "#FFFFFF", "white"),
-    ("Seda", "#FBF4F1", "251 · 244 · 241", "0 · 3 · 4 · 2", "Fundo claro e embalagens", "#2A1E22", "mono-9c4458"),
-    ("Carvão", "#2A1E22", "42 · 30 · 34", "0 · 29 · 19 · 84", "Textos longos e fundo escuro", "#FFFFFF", "mono-e6a9b5"),
-]
+import cores  # noqa: E402  (paleta única do kit)
+
+VP, VE, RUBI, BLUSH, ROSE, OFF = (cores.VINHO_PROFUNDO, cores.VINHO_ELEGANTE, cores.RUBI_CETIM, cores.BLUSH,
+                                  cores.ROSE_SEDA, cores.OFF_WHITE)
+V_ROSE, V_VINHO = "mono-" + ROSE[1:].lower(), "mono-" + VP[1:].lower()   # sufixos dos arquivos em 02-variacoes
+TILE = "border-radius:14px;display:flex;align-items:center;justify-content:center;"
+BORDA = "border:1px solid #E6DFDB;"
 
 
 def img(kit_dir, *parts):
@@ -69,22 +89,19 @@ def frame(kicker, title, idea, body, brand_line, page):
             f'{body}<div class="foot"><span>{brand_line}</span><span>{page}</span></div></section>')
 
 
-SEDA, ROSA, VINHO, CARVAO = "#FBF4F1", "#E6A9B5", "#9C4458", "#2A1E22"
-TILE = "border-radius:14px;display:flex;align-items:center;justify-content:center;"
-
-
 def versions_slide(kit_dir, brand_line, page):
-    """As quatro versões, cada uma com quando usar e o tamanho mínimo."""
+    """As quatro versões, na combinação principal, cada uma com quando usar e o tamanho mínimo."""
     items = [
-        ("ellas-logo-principal.svg", "Principal", "Nome, coração e assinatura. Para tamanhos grandes.", "Mínimo: 400 px ou 80 mm de largura", "max-height:150px"),
-        ("ellas-logo-nome.svg", "Nome", "Sem a assinatura. Para aplicações pequenas.", "Mínimo: 64 px ou 15 mm de largura", "max-height:118px"),
-        ("ellas-monograma.svg", "Monograma", "O e com o coração. Avatar, selo, etiqueta e lacre.", "Mínimo: 24 px ou 6 mm", "max-height:150px"),
-        ("ellas-monograma-e.svg", "Monograma e", "Só o e. Favicon e tamanhos mínimos.", "Mínimo: 16 px ou 4 mm", "max-height:150px"),
+        ("logo-principal", "ellas-logo-principal", "Principal", "Nome, coração e assinatura. Para tamanhos grandes.", "Mínimo: 400 px ou 80 mm de largura", "max-height:150px"),
+        ("logo-nome", "ellas-logo-nome", "Nome", "Sem a assinatura. Para aplicações pequenas.", "Mínimo: 64 px ou 15 mm de largura", "max-height:118px"),
+        ("monograma", "ellas-monograma", "Monograma", "O e com o coração. Avatar, selo, etiqueta e lacre.", "Mínimo: 24 px ou 6 mm", "max-height:150px"),
+        ("monograma-e", "ellas-monograma-e", "Monograma e", "Só o e. Favicon e tamanhos mínimos.", "Mínimo: 16 px ou 4 mm", "max-height:150px"),
     ]
     cells = []
-    for f, name, use, minimum, size in items:
+    for pasta, base, name, use, minimum, size in items:
+        src = img(kit_dir, "02-variacoes", pasta, f"{base}-{V_ROSE}.svg")
         cells.append(
-            f'<div><div style="{TILE}background:{SEDA};height:186px"><img src="{img(kit_dir, "01-mestres", f)}" alt="" style="{size};max-width:78%"></div>'
+            f'<div><div style="{TILE}background:{VP};height:186px"><img src="{src}" alt="" style="{size};max-width:78%"></div>'
             f'<div style="margin-top:10px;font-size:17px;font-weight:650">{name}</div>'
             f'<div style="font-size:14px;margin-top:3px;line-height:1.4">{use} <span style="color:var(--muted)">{minimum}</span></div></div>')
     body = f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:14px">{"".join(cells)}</div>'
@@ -94,18 +111,17 @@ def versions_slide(kit_dir, brand_line, page):
 def monogram_slide(kit_dir, brand_line, page):
     """O monograma em destaque: grande, em escala real e nos seus usos."""
     v = lambda *parts: img(kit_dir, "02-variacoes", *parts)
-    big = (f'<div style="{TILE}background:{SEDA};height:430px"><img src="{img(kit_dir, "01-mestres", "ellas-monograma.svg")}" alt="" style="height:330px"></div>')
+    rose, vinho = v("monograma", f"ellas-monograma-{V_ROSE}.svg"), v("monograma", f"ellas-monograma-{V_VINHO}.svg")
+    big = f'<div style="{TILE}background:{VP};height:430px"><img src="{rose}" alt="" style="height:330px"></div>'
     ladder = "".join(
         f'<div style="text-align:center"><div style="height:70px;display:flex;align-items:flex-end;justify-content:center">'
         f'<img src="{src}" alt="" style="width:{px}px;height:{px}px"></div><div style="font-size:12px;color:var(--muted);margin-top:6px">{px} px{note}</div></div>'
-        for px, src, note in [(64, v("monograma", "ellas-monograma-mono-9c4458.svg"), ""), (32, v("monograma", "ellas-monograma-mono-9c4458.svg"), ""),
-                              (24, v("monograma", "ellas-monograma-mono-9c4458.svg"), ""), (16, v("monograma-e", "ellas-monograma-e-mono-9c4458.svg"), " · só o e")])
-    white = v("monograma", "ellas-monograma-white.svg")
+        for px, src, note in [(64, vinho, ""), (32, vinho, ""), (24, vinho, ""), (16, v("monograma-e", f"ellas-monograma-e-{V_VINHO}.svg"), " · só o e")])
     uses = [
         (f'<img src="{v("monograma", "ellas-monograma-app-icon.svg")}" alt="" style="width:112px;height:112px">', "Ícone de app"),
-        (f'<div style="{TILE}width:112px;height:112px;border-radius:50%;background:{ROSA}"><img src="{white}" alt="" style="width:78px"></div>', "Avatar"),
-        (f'<div style="{TILE}width:112px;height:112px;border-radius:50%;background:{VINHO}"><img src="{white}" alt="" style="width:78px"></div>', "Selo / lacre"),
-        (f'<div style="{TILE}width:112px;height:112px;border-radius:50%;background:{CARVAO}"><img src="{v("monograma", "ellas-monograma-mono-e6a9b5.svg")}" alt="" style="width:78px"></div>', "Etiqueta"),
+        (f'<div style="{TILE}width:112px;height:112px;border-radius:50%;background:{VP}"><img src="{rose}" alt="" style="width:78px"></div>', "Avatar"),
+        (f'<div style="{TILE}width:112px;height:112px;border-radius:50%;background:{ROSE}"><img src="{vinho}" alt="" style="width:78px"></div>', "Selo / lacre"),
+        (f'<div style="{TILE}width:112px;height:112px;border-radius:50%;background:{VE}"><img src="{rose}" alt="" style="width:78px"></div>', "Etiqueta"),
     ]
     uses_html = "".join(f'<div style="text-align:center">{h}<div style="font-size:13px;color:var(--muted);margin-top:8px">{lbl}</div></div>' for h, lbl in uses)
     right = (f'<div><div style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Em tamanho real</div>'
@@ -119,37 +135,36 @@ def monogram_slide(kit_dir, brand_line, page):
 
 def variations_slide(kit_dir, brand_line, page):
     """Cada versão nas quatro cores, sobre o fundo em que é aprovada."""
-    cols = [("Rosa", "mono-e6a9b5", "#FFFFFF", True), ("Vinho rosé", "mono-9c4458", SEDA, False), ("Preto", "black", "#FFFFFF", True), ("Branco", "white", CARVAO, False)]
+    cols = [("Rosé Seda · principal", V_ROSE, VP, False), ("Vinho Profundo", V_VINHO, OFF, True), ("Preto", "black", "#FFFFFF", True), ("Branco", "white", VE, False)]
     rows = [("logo-principal", "ellas-logo-principal", "max-height:104px"), ("logo-nome", "ellas-logo-nome", "max-height:82px"), ("monograma", "ellas-monograma", "max-height:96px")]
     head = "".join(f'<div style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">{name}</div>' for name, *_ in cols)
     cells = []
     for folder, base, size in rows:
         for _name, variant, bg, border in cols:
-            b = "border:1px solid #E9E4DF;" if border else ""
+            b = BORDA if border else ""
             cells.append(f'<div style="{TILE}{b}background:{bg};height:142px"><img src="{img(kit_dir, "02-variacoes", folder, f"{base}-{variant}.svg")}" alt="" style="{size};max-width:72%"></div>')
     body = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;margin-top:10px">{head}{"".join(cells)}</div>')
-    return frame("Variações", "Uma cor de cada vez", "O logo é sempre de uma cor só. Estas são as quatro permitidas, nos fundos em que funcionam.", body, brand_line, page)
+    return frame("Variações", "Uma cor de cada vez", "O logo é sempre de uma cor só. A principal é Rosé Seda sobre Vinho Profundo; as outras cobrem fundo claro e impressão em uma cor.", body, brand_line, page)
 
 
 def palette_slide(kit_dir, brand_line, page):
-    """Slide de cores: cada amostra traz o logo na versão aprovada para aquele fundo."""
+    """Slide de cores: as seis da paleta, cada amostra com o logo na cor que funciona sobre ela."""
     cells = []
-    for name, hx, rgb, cmyk, use, ink, variant in CORES:
-        logo = os.path.join(kit_dir, "02-variacoes", "logo-nome", f"ellas-logo-nome-{variant}.svg")
-        with open(logo, "rb") as fh:
-            src = "data:image/svg+xml;base64," + base64.b64encode(fh.read()).decode("ascii")
-        border = "border:1px solid #E7DCD8;" if hx == "#FBF4F1" else ""
+    for name, hx, _origem, use in cores.PALETA:
+        variant = V_ROSE if hx in (VP, VE, RUBI) else V_VINHO
+        src = img(kit_dir, "02-variacoes", "logo-nome", f"ellas-logo-nome-{variant}.svg")
+        border = BORDA if hx == OFF else ""
+        rgb, cmyk = " · ".join(map(str, cores.rgb(hx))), " · ".join(map(str, cores.cmyk(hx)))
         cells.append(
-            f'<div><div style="background:{hx};{border}border-radius:14px;height:250px;display:flex;align-items:center;'
-            f'justify-content:center"><img src="{src}" alt="" style="width:74%"></div>'
-            f'<div style="margin-top:16px;font-size:19px;font-weight:650">{name}</div>'
-            f'<div style="font-size:15px;margin-top:6px;line-height:1.55">HEX {hx}<br>RGB {rgb}<br>CMYK {cmyk}</div>'
-            f'<div style="font-size:14px;margin-top:8px;color:var(--muted);line-height:1.4">{use}</div></div>')
-    return (f'<section class="slide"><div class="kicker">Cores</div><h2>Paleta</h2>'
-            f'<p class="idea">O rosa é a cor do logo. As outras três dão apoio: contraste, fundo e texto.</p>'
-            f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:26px">{"".join(cells)}</div>'
-            f'<p class="muted" style="margin-top:22px;max-width:900px;font-size:13px">CMYK aproximado, sem perfil de cor: peça prova à gráfica antes de imprimir em quantidade.</p>'
-            f'<div class="foot"><span>{brand_line}</span><span>{page}</span></div></section>')
+            f'<div><div style="background:{hx};{border}border-radius:14px;height:200px;display:flex;align-items:center;'
+            f'justify-content:center"><img src="{src}" alt="" style="width:72%"></div>'
+            f'<div style="margin-top:14px;font-size:17px;font-weight:650">{name}</div>'
+            f'<div style="font-size:13.5px;margin-top:5px;line-height:1.55;white-space:nowrap">HEX {hx}<br>RGB {rgb}<br>CMYK {cmyk}</div>'
+            f'<div style="font-size:13px;margin-top:7px;color:var(--muted);line-height:1.4">{use}</div></div>')
+    body = (f'<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:26px">{"".join(cells)}</div>'
+            f'<p class="muted" style="margin-top:22px;max-width:980px;font-size:13px">Cores tiradas do post de referência. A página única da paleta, '
+            f'para futuros designs, está em <b>kit/paleta.html</b> (também em PDF, PNG e SVG). CMYK aproximado, sem perfil de cor: peça prova à gráfica.</p>')
+    return frame("Cores", "Paleta", "A marca vive em Rosé Seda sobre Vinho Profundo. As outras quatro cores dão apoio.", body, brand_line, page)
 
 
 SOMBRA = "filter:drop-shadow(0 3px 9px rgba(42,30,34,.17))"
@@ -180,10 +195,10 @@ def tags_slide(kit_dir, brand_line, page):
     itens += [(emb.previa_etiqueta("verso", t)[2], round(e["w"] * px), f"Verso {t}", "tamanho da peça") for t in emb.TAMANHOS]
     notas = _notas("Medidas e uso", [
         f'{e["w"]} × {e["h"]} mm, com furo de {e["furo_d"]} mm para o cordão.',
-        "Frente em rosa ellas, com o nome em branco.",
-        "Verso em seda: a letra do tamanho em vinho rosé e o monograma no pé.",
+        "Frente em Vinho Profundo, com o nome em Rosé Seda.",
+        "Verso em Rosé Seda: a letra do tamanho em Vinho Profundo e o monograma no pé.",
         "O espaço livre do verso é para o adesivo de preço e código de barras.",
-        "Sugestão: cartão fosco de 300 g e cordão vinho rosé.",
+        "Sugestão: cartão fosco de 300 g e cordão vinho.",
     ])
     body = f'<div style="display:grid;grid-template-columns:auto 1fr;gap:56px;margin-top:22px;align-items:start">{_pecas(itens, gap=30)}{notas}</div>'
     return frame("Etiquetas", "Etiqueta P, M e G", "Uma frente só e um verso para cada tamanho de peça.", body, brand_line, page)
@@ -198,13 +213,13 @@ def bags_slide(kit_dir, brand_line, page):
         w, _h, svg = emb.previa_sacola(t)
         itens.append((svg, round(w * px), f"Sacola {t}", f'{m["w"] // 10} × {m["h"] // 10} × {m["lateral"] // 10} cm<br>{usos[t]}'))
     notas = _notas("Como é", [
-        "Papel rosa ellas por fora, com o logo principal em branco na frente e no verso.",
+        "Papel Vinho Profundo por fora, com o logo principal em Rosé Seda na frente e no verso.",
         "Laterais e fundo lisos, na mesma cor.",
-        "Alça em cordão ou gorgorão vinho rosé.",
+        "Alça em cordão ou gorgorão Blush.",
         "Medidas em largura × altura × lateral. Ajuste às medidas padrão da sua gráfica.",
     ])
     body = f'<div style="display:grid;grid-template-columns:auto 1fr;gap:50px;margin-top:4px;align-items:end">{_pecas(itens, gap=40)}{notas}</div>'
-    return frame("Sacolas", "Sacola P, M e G", "O rosa do logo vira a cor da sacola; o logo aparece em branco.", body, brand_line, page)
+    return frame("Sacolas", "Sacola P, M e G", "A combinação principal da marca em tamanho grande: Rosé Seda sobre Vinho Profundo.", body, brand_line, page)
 
 
 def boxes_slide(kit_dir, brand_line, page):
@@ -216,13 +231,13 @@ def boxes_slide(kit_dir, brand_line, page):
         w, _h, svg = emb.previa_caixa(t)
         itens.append((svg, round(w * px), f"Caixa {t}", f'{m["w"] // 10} × {m["d"] // 10} × {m["h"] // 10} cm<br>{usos[t]}'))
     notas = _notas("Como é", [
-        "Caixa de tampa e fundo. Tampa em seda, com o logo principal em rosa.",
-        "Fundo em rosa ellas, liso.",
-        "Por dentro, papel de seda fechado com o selo do monograma.",
+        "Caixa de tampa e fundo. Tampa em Vinho Profundo, com o logo principal em Rosé Seda.",
+        "Fundo em Vinho Elegante, liso.",
+        "Por dentro, papel de seda Rosé Seda fechado com o selo do monograma.",
         "Medidas em largura × profundidade × altura. Ajuste às medidas padrão da sua gráfica.",
     ])
     body = f'<div style="display:grid;grid-template-columns:auto 1fr;gap:50px;margin-top:30px;align-items:end">{_pecas(itens, gap=40)}{notas}</div>'
-    return frame("Caixas", "Caixa P, M e G", "Ao abrir a sacola rosa, a caixa clara traz o logo como ele é: rosa sobre fundo claro.", body, brand_line, page)
+    return frame("Caixas", "Caixa P, M e G", "A mesma combinação da sacola; o fundo em Vinho Elegante dá um degrau de cor ao abrir.", body, brand_line, page)
 
 
 def add_slides(out, kit_dir, slides_dir, builders):

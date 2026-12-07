@@ -3,7 +3,7 @@
 
 Copia kit/04-apresentacao/apresentacao.html para site/index.html, acrescenta o que uma página
 pública precisa (idioma, ajuste para celular, ícone, pedido para não aparecer em buscadores)
-e leva junto os ícones. Rode de novo sempre que a apresentação mudar.
+e leva junto os ícones e a página da paleta (site/paleta.html). Rode de novo sempre que algo mudar.
 Uso: python3 publicar.py
 """
 import os
@@ -17,7 +17,7 @@ HEAD = (
     '<meta name="viewport" content="width=1340">'
     '<meta name="robots" content="noindex, nofollow">'
     '<meta name="description" content="ellas — soie &amp; soi. Identidade visual: logo, versões, cores e embalagens.">'
-    '<meta name="theme-color" content="#E6A9B5">'
+    '<meta name="theme-color" content="#3A0A14">'
     '<link rel="icon" href="favicon.ico" sizes="48x48">'
     '<link rel="icon" href="favicon.svg" type="image/svg+xml">'
     '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
@@ -39,6 +39,13 @@ def main():
         fh.write(doc)
     for nome in ICONES:
         shutil.copyfile(os.path.join(KIT, "03-icones-web", nome), os.path.join(SITE, nome))
+    # a página única da paleta vai junto, em /paleta.html
+    with open(os.path.join(KIT, "paleta.html"), encoding="utf-8") as fh:
+        pal = fh.read()
+    extra = ('<meta name="robots" content="noindex, nofollow"><link rel="icon" href="favicon.ico" sizes="48x48">'
+             '<link rel="icon" href="favicon.svg" type="image/svg+xml">')
+    with open(os.path.join(SITE, "paleta.html"), "w", encoding="utf-8") as fh:
+        fh.write(pal.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + extra, 1))
     with open(os.path.join(SITE, "robots.txt"), "w", encoding="utf-8") as fh:
         fh.write("User-agent: *\nDisallow: /\n")
     print("site/ atualizado:", ", ".join(sorted(f for f in os.listdir(SITE) if not f.startswith("."))))

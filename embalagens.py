@@ -18,8 +18,10 @@ KIT = os.path.join(HERE, "kit")
 OUT = os.path.join(KIT, "05-embalagens")
 sys.path.insert(0, os.path.join(HERE, "..", ".claude", "skills", "logo-design", "scripts"))
 
-ROSA, VINHO, SEDA, CARVAO, BRANCO = "#E6A9B5", "#9C4458", "#FBF4F1", "#2A1E22", "#FFFFFF"
-ROSA_SOMBRA, SEDA_SOMBRA = "#D995A3", "#EFE3DE"   # só nas prévias, para dar volume
+import cores  # noqa: E402  (paleta única do kit)
+
+VINHO, VINHO_ELEGANTE, ROSE, BLUSH = cores.VINHO_PROFUNDO, cores.VINHO_ELEGANTE, cores.ROSE_SEDA, cores.BLUSH
+VINHO_SOMBRA, BLUSH_SOMBRA = "#2A060D", "#C59A9A"   # só nas prévias, para dar volume
 SANGRIA = 3.0
 
 # ---- medidas (mm) -------------------------------------------------------------------------------
@@ -121,25 +123,25 @@ def fundo(w, h, cor):
 # ---- as peças (coordenadas em mm, origem no canto do corte) --------------------------------------
 def etiqueta_frente():
     w, h = ETIQUETA["w"], ETIQUETA["h"]
-    return w, h, fundo(w, h, ROSA) + logo("nome", BRANCO, w / 2, 50, 34)
+    return w, h, fundo(w, h, VINHO) + logo("nome", ROSE, w / 2, 50, 34)
 
 
 def etiqueta_verso(tam):
     w, h = ETIQUETA["w"], ETIQUETA["h"]
     cx = w / 2
-    body = (fundo(w, h, SEDA) + anel(cx, 31, 11, 0.4, VINHO) + letra(tam, VINHO, cx, 31, 9.5)
-            + logo("monograma", ROSA, cx, 80.5, 9))
+    body = (fundo(w, h, ROSE) + anel(cx, 31, 11, 0.4, VINHO) + letra(tam, VINHO, cx, 31, 9.5)
+            + logo("monograma", VINHO_ELEGANTE, cx, 80.5, 9))
     return w, h, body
 
 
 def sacola_frente(tam):
     m = SACOLAS[tam]
-    return m["w"], m["h"], fundo(m["w"], m["h"], ROSA) + logo("principal", BRANCO, m["w"] / 2, m["h"] * 0.47, m["logo"])
+    return m["w"], m["h"], fundo(m["w"], m["h"], VINHO) + logo("principal", ROSE, m["w"] / 2, m["h"] * 0.47, m["logo"])
 
 
 def caixa_tampa(tam):
     m = CAIXAS[tam]
-    return m["w"], m["d"], fundo(m["w"], m["d"], SEDA) + logo("principal", ROSA, m["w"] / 2, m["d"] * 0.49, m["logo"])
+    return m["w"], m["d"], fundo(m["w"], m["d"], VINHO) + logo("principal", ROSE, m["w"] / 2, m["d"] * 0.49, m["logo"])
 
 
 def svg(w, h, body, titulo, sangria=SANGRIA, px_por_mm=None):
@@ -183,23 +185,23 @@ def previa_sacola(tam):
     W, H = w + dx + 2, top + h + 2
     return W, H, (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.1f} {H:.1f}" style="display:block;width:100%">'
-        f'{alca(dx * 0.75, -dy * 0.75, "#7E3446")}'
-        f'<path d="M{w} {top} L{w + dx:.1f} {top - dy:.1f} V{top + h - dy:.1f} L{w} {top + h} Z" fill="{ROSA_SOMBRA}"/>'
+        f'{alca(dx * 0.75, -dy * 0.75, BLUSH_SOMBRA)}'
+        f'<path d="M{w} {top} L{w + dx:.1f} {top - dy:.1f} V{top + h - dy:.1f} L{w} {top + h} Z" fill="{VINHO_SOMBRA}"/>'
         f'<svg x="0" y="{top:.1f}" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{body}</svg>'
-        f'{alca(0, 0, VINHO)}</svg>')
+        f'{alca(0, 0, BLUSH)}</svg>')
 
 
 def previa_caixa(tam):
-    """Caixa vista de cima e de frente: tampa seda com o logo, fundo rosa."""
+    """Caixa vista de cima e de frente: tampa Vinho Profundo com o logo, fundo Vinho Elegante."""
     m = CAIXAS[tam]
     w, d, h = m["w"], m["d"], m["h"]
     aba = h * 0.42                    # altura da aba da tampa
     _, _, body = caixa_tampa(tam)
-    borda = 'stroke="#E2D4CE" stroke-width="0.5"'
+    borda = 'stroke="#4A1420" stroke-width="0.4"'
     return w + 2, d + h + 2, (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 {w + 2} {d + h + 2}" style="display:block;width:100%">'
-        f'<rect x="1.2" y="{d + aba - 0.5:.1f}" width="{w - 2.4}" height="{h - aba + 0.5:.1f}" fill="{ROSA}"/>'
-        f'<rect x="0" y="{d}" width="{w}" height="{aba:.1f}" fill="{SEDA_SOMBRA}" {borda}/>'
+        f'<rect x="1.2" y="{d + aba - 0.5:.1f}" width="{w - 2.4}" height="{h - aba + 0.5:.1f}" fill="{VINHO_ELEGANTE}"/>'
+        f'<rect x="0" y="{d}" width="{w}" height="{aba:.1f}" fill="{VINHO_SOMBRA}" {borda}/>'
         f'<svg x="0" y="0" width="{w}" height="{d}" viewBox="0 0 {w} {d}">{body}</svg>'
         f'<rect x="0" y="0" width="{w}" height="{d}" fill="none" {borda}/></svg>')
 
