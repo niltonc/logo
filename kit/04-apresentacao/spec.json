@@ -1,0 +1,49 @@
+{
+  "brand": "ellas",
+  "tagline": "soie & soi",
+  "deck_title": "identidade",
+  "label": "Logo oficial",
+  "brief": "Moda feminina premium: lingerie, moda íntima e moda praia, com espaço para crescer. O logo oficial foi mantido como está, com a assinatura cursiva soie & soi. O kit acrescenta o que faltava: vetor limpo, versões de cor, um monograma para tamanhos pequenos e regras de uso.",
+  "adjectives": [
+    "feminina",
+    "sensual",
+    "sofisticada",
+    "livre",
+    "atemporal"
+  ],
+  "criteria": "Critérios: o logo não muda; cada aplicação usa a versão que continua legível naquele tamanho; funciona em uma cor só.",
+  "industry": "fashion",
+  "mockups": [
+    "shopping-bag",
+    "box",
+    "social",
+    "signage",
+    "tote",
+    "sticker"
+  ],
+  "nav": [
+    "Lingerie",
+    "Moda praia",
+    "Sobre"
+  ],
+  "brand_color": "#E6A9B5",
+  "greyscale": false,
+  "final": true,
+  "date": "dezembro de 2026",
+  "concepts": [
+    {
+      "name": "ellas — soie & soi",
+      "symbol": "../01-mestres/ellas-monograma.svg",
+      "avatar": "../01-mestres/ellas-monograma.svg",
+      "lockup": "../01-mestres/ellas-logo-principal.svg",
+      "stacked": "../01-mestres/ellas-logo-principal.svg",
+      "idea": "O logo oficial, intacto, com as versões que ele precisa para funcionar em qualquer tamanho.",
+      "rationale": [
+        "Nome, coração e assinatura cursiva exatamente como na arte oficial, agora em vetor",
+        "Versão sem assinatura para aplicações pequenas, onde a cursiva fina some",
+        "Monograma e + coração para avatar, selo e favicon"
+      ]
+    }
+  ],
+  "recommendation": "Usar a assinatura principal em tamanhos grandes, o nome sem assinatura quando o espaço for pequeno e o monograma em avatar, selo e favicon."
+}

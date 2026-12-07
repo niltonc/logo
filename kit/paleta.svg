@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 264" width="960" height="264" role="img" aria-labelledby="title">
+  <title id="title">ellas — paleta de cores</title>
+  <rect x="24" y="24" width="216" height="216" rx="14" fill="#E6A9B5"/>
+  <text x="44" y="196" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#2A1E22">Rosa ellas</text>
+  <text x="44" y="222" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="16" fill="#2A1E22">#E6A9B5</text>
+  <rect x="256" y="24" width="216" height="216" rx="14" fill="#9C4458"/>
+  <text x="276" y="196" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#FFFFFF">Vinho rosé</text>
+  <text x="276" y="222" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="16" fill="#FFFFFF">#9C4458</text>
+  <rect x="488" y="24" width="216" height="216" rx="14" fill="#FBF4F1" stroke="#E7DCD8" stroke-width="1"/>
+  <text x="508" y="196" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#2A1E22">Seda</text>
+  <text x="508" y="222" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="16" fill="#2A1E22">#FBF4F1</text>
+  <rect x="720" y="24" width="216" height="216" rx="14" fill="#2A1E22"/>
+  <text x="740" y="196" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#FFFFFF">Carvão</text>
+  <text x="740" y="222" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="16" fill="#FFFFFF">#2A1E22</text>
+</svg>
